@@ -25,13 +25,18 @@ model Products {
   name       String   @unique @db.VarChar(256)
   price      Int
   path       String   @db.VarChar(256)
-  category   String   @db.VarChar(256)
+  categoryID Int
+  category   Category @relation(fields: [categoryID], references: [id])
   created_at DateTime
   updated_at DateTime
 }
 
 model Category {
-  name String @unique @db.VarChar(256)
+  id         Int        @id @default(autoincrement())
+  name       String     @unique @db.VarChar(256)
+  created_at DateTime
+  updated_at DateTime
+  products   Products[]
 }
 
 // npx prisma migrate dev --name add_display_name

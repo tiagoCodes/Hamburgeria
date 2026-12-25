@@ -10,7 +10,7 @@ export class createProducts {
             const productSchema = yup.object({
                 name: yup.string().required(),
                 price: yup.number().required(),
-                category: yup.string().required(),
+                category: yup.number().required(),
             })
             const dateValidation = productSchema.validateSync(products, { abortEarly: false }) //  Como strict não foi definido, o padrão do Yup é tentar converter/transformar os valores (sincrono)
 
@@ -24,17 +24,22 @@ export class createProducts {
                 return res.status(409).json({ mensagem: 'Esse Produto já existe' })
             }
 
-            //CRIAÇÃO DO PRODUTO
+            // CRIAÇÃO DO PRODUTO
             const now = new Date()
             const createProducts = await prisma.products.create({
                 data: {
                     name: products.name,
                     price: dateValidation.price,
                     path: imgPath,
-                    category: products.category,
                     created_at: now,
                     updated_at: now,
+                    category: { connect: { id: Number(products.category) } },
                 },
+                include:{
+                    category: {
+                        select: {name: true}
+                    }
+                }
             })
 
             res.status(201).json({ mensagem: createProducts })
