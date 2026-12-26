@@ -29,6 +29,7 @@ model Products {
   category   Category @relation(fields: [categoryID], references: [id])
   created_at DateTime
   updated_at DateTime
+  offers     Boolean
 }
 
 model Category {

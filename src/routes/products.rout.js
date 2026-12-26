@@ -13,7 +13,7 @@ const uploads = multer(multerConfig)  // multer recebe as configurações do mul
 
 //  uploads.single('file') Recebe um único arquivo enviado no campo "file" e o disponibiliza em req.file.
 productsRouter.post('/createProducts', authToken, requireAdmin, uploads.single('file'), controllersCreate.store)
-productsRouter.patch('/editProducts/:id', authToken, requireAdmin, controllersEdit.update)
+productsRouter.patch('/editProducts/:id', authToken, requireAdmin, uploads.single('file'), controllersEdit.update)
 productsRouter.delete('/deletePorducts/:id', authToken, requireAdmin, controllersDelete.destroy)
 productsRouter.get('/listProducts', controllersList.index)
 export default productsRouter

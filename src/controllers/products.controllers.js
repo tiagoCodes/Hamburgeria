@@ -11,6 +11,7 @@ export class createProducts {
                 name: yup.string().required(),
                 price: yup.number().required(),
                 category: yup.number().required(),
+                offers: yup.boolean().required(),
             })
             const dateValidation = productSchema.validateSync(products, { abortEarly: false }) //  Como strict não foi definido, o padrão do Yup é tentar converter/transformar os valores (sincrono)
 
@@ -34,12 +35,13 @@ export class createProducts {
                     created_at: now,
                     updated_at: now,
                     category: { connect: { id: Number(products.category) } },
+                    offers: dateValidation.offers,
                 },
-                include:{
+                include: {
                     category: {
-                        select: {name: true}
-                    }
-                }
+                        select: { name: true },
+                    },
+                },
             })
 
             res.status(201).json({ mensagem: createProducts })
@@ -52,17 +54,25 @@ export class createProducts {
 
 export class editProducts {
     async update(req, res) {
-        //VERIFICA SE O ID É UM NUMERO
         const products = req.body
         const id = Number(req.params.id)
+        //VERIFICA SE O ID É UM NUMERO
         if (!Number.isInteger(id) || id <= 0) {
             return res.status(400).json({ mensagem: 'Id is Invalid or does not exist' })
         }
+        const productSchema = yup.object({
+            name: yup.string().required(),
+            price: yup.number().required(),
+            category: yup.number().required(),
+            offers: yup.boolean().required(),
+        })
+        const dateValidation = productSchema.validateSync(products, { abortEarly: false }) //  Como strict não foi definido, o padrão do Yup é tentar converter/transformar os valores (sincrono)
         const data = {}
-        if (products.name !== undefined) data.name = products.name // vefica se name foi modificado
-        if (products.price !== undefined) data.price = products.price // vefica se price foi modificado
+        if (dateValidation.name !== undefined) data.name = products.name // vefica se name foi modificado
+        if (dateValidation.price !== undefined) data.price = dateValidation.price // vefica se price foi modificado
         if (products.path !== undefined) data.path = products.path // vefica se path foi modificado
-        if (products.category !== undefined) data.category = products.category // vefica se category foi modificado
+        if (products.category !== undefined) data.category = {connect:{id: dateValidation.category}} // vefica se category foi modificado
+        if (dateValidation.offers !== undefined) data.offers = dateValidation.offers
 
         if (Object.keys(data).length == 0) {
             return res.status(400).json({ mensagem: 'Informe um campo para editar' })
